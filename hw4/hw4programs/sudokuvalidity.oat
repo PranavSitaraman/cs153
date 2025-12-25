@@ -1,0 +1,146 @@
+int invalidrow(int[][] m, int ind) {
+    var acc = new int[]{0, 0, 0, 0};
+
+    for (var i = 0; i < 4; i=i+1;){
+        if (m[ind][i] != 0) {
+            var val = m[ind][i];
+
+            for (var j = 0; j < 4; j=j+1;){
+                if (acc[j] == val){
+                    return 1;
+                }
+            }
+
+            acc[i] = val;
+        }
+    }
+
+    return 0;
+}
+
+
+int invalidcolumn(int[][] m, int ind) {
+    var acc = new int[]{0, 0, 0, 0};
+
+    for (var i = 0; i < 4; i=i+1;){
+        if (m[i][ind] != 0){
+            var val = m[i][ind];
+
+            for (var j = 0; j < 4; j=j+1){
+                if (acc[j] == val){
+                    return 1;
+                }
+            }
+
+            acc[i] = val;
+        }
+    }
+
+    return 0;
+}
+
+
+int invalidcell(int[][] m, int ind) {
+    var acc = new int[]{0, 0, 0, 0};
+    acc[0] = m[ind][ind];
+    acc[1] = m[ind][ind+1];
+    acc[2] = m[ind+1][ind];
+    acc[3] = m[ind+1][ind+1]
+    /* since we have no mod operator */
+
+    for (var i = 0; i < 4; i=i+1;){
+        for (var j = 0; j < 4; j=j+1;){
+            if (i != j & acc[i] == acc[j]) {
+                return 1;
+            }
+        }
+    }
+
+    return 0;   
+}
+
+
+int validator(int[][] m)
+{
+    var strs = new string[]{"Invalid: Cell contains duplicates\n", 
+                            "Invalid: Row contains duplicates\n",
+                            "Invalid: Column contains duplicates\n",
+                            "Valid!\n"};
+
+    for(var i = 0; i < 4; i=i+1;){
+        for(var j = 0; j < 4; j=j+1;){
+            if (i == 0) {
+                if (invalidcell(m, 0) == 1){
+                    print_string (strs[0]);
+                    return 0;
+                }
+            }  else if (i == 2){
+                if (invalidcell(m, 2) == 1){
+                    print_string (strs[0]);
+                    return 0;
+                }
+            }
+
+            if (invalidrow(m, i) == 1){
+                print_string (strs[1]);
+                return 0;
+            }
+            if (invalidcolumn(m, j) == 1){
+                print_string (strs[2]);
+                return 0;
+            }
+        }
+    }
+
+    print_string (strs[3]);
+    return 1;
+}
+
+int program(int argc, string[] argv)
+{   /* valid 4x4 */
+   var m1 = new int[][]{new int[]{4, 3, 1, 2},
+                        new int[]{2, 1, 4, 3},
+                        new int[]{3, 4, 2, 1}, 
+                        new int[]{1, 2, 3, 4}}; 
+
+    /* invalid 4x4- row conflicts */
+   var m2 = new int[][]{new int[]{4, 3, 4, 2},
+                        new int[]{2, 1, 1, 3},
+                        new int[]{3, 4, 2, 1}, 
+                        new int[]{1, 2, 3, 4}}; 
+
+    /* invalid 4x4- column conflicts */
+   var m3 = new int[][]{new int[]{4, 3, 1, 2},
+                        new int[]{2, 1, 4, 3},
+                        new int[]{4, 3, 2, 1}, 
+                        new int[]{1, 2, 3, 4}}; 
+
+    /* invalid 4x4- cell conflicts */
+   var m4 = new int[][]{new int[]{4, 4, 1, 2},
+                        new int[]{2, 1, 4, 3},
+                        new int[]{3, 4, 2, 1}, 
+                        new int[]{1, 2, 3, 4}}; 
+
+    /* valid 4x4 */
+   var m5 = new int[][]{new int[]{2, 4, 3, 1},
+                        new int[]{3, 1, 2, 4},
+                        new int[]{1, 2, 4, 3}, 
+                        new int[]{4, 3, 1, 2}}; 
+
+
+    if (argc == 1) {
+        return validator(m1);
+    } else if (argc == 2) {
+        return validator(m2);
+    } else if (argc == 3) {
+        return validator(m3);
+    } else if (argc == 4) {
+        return validator(m4);
+    } else if (argc == 4) {
+        return validator(m4);
+    } else {
+        print_string("Invalid: No such solution\n");
+        return 0; /* invalid matrix selection */
+    }
+    
+} 

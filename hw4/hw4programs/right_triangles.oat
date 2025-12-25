@@ -1,0 +1,76 @@
+/* Parse a single digit character to int */
+int char_to_int(int c) {
+    return c - 48;  /* ASCII '0' = 48 */
+}
+
+/* Parse string to int */
+int parse_int(string s) {
+    var arr = array_of_string(s);
+    var len = length_of_string(s);
+    var result = 0;
+    var negative = false;
+    var start = 0;
+    
+    /* Check for negative sign */
+    if (len > 0) {
+        if (arr[0] == 45) {  /* ASCII '-' = 45 */
+            negative = true;
+            start = 1;
+        }
+    }
+    
+    for (var i = start; i < len; i = i + 1;) {
+        var digit = char_to_int(arr[i]);
+        result = result * 10 + digit;
+    }
+    
+    if (negative) {
+        result = 0 - result;
+    }
+    
+    return result;
+}
+
+int program(int argc, string[] argv) {
+    /* Read number of points */
+    var n = parse_int(argv[1]);
+    var x = new int[n];
+    var y = new int[n];
+    
+    /* Read coordinates from argv */
+    for (var i = 0; i < n; i = i + 1;) {
+        x[i] = parse_int(argv[2 + i * 2]);
+        y[i] = parse_int(argv[3 + i * 2]);
+    }
+    
+    var count = 0;
+    
+    /* Check all triples of points */
+    for (var i = 0; i < n; i = i + 1;) {
+        for (var j = i + 1; j < n; j = j + 1;) {
+            for (var k = j + 1; k < n; k = k + 1;) {
+                /* Calculate squared distances between all pairs */
+                var dx12 = x[j] - x[i];
+                var dy12 = y[j] - y[i];
+                var d12_sq = dx12 * dx12 + dy12 * dy12;
+                
+                var dx13 = x[k] - x[i];
+                var dy13 = y[k] - y[i];
+                var d13_sq = dx13 * dx13 + dy13 * dy13;
+                
+                var dx23 = x[k] - x[j];
+                var dy23 = y[k] - y[j];
+                var d23_sq = dx23 * dx23 + dy23 * dy23;
+                
+                /* Check if it's a right triangle */
+                if (d12_sq + d13_sq == d23_sq | d12_sq + d23_sq == d13_sq | d13_sq + d23_sq == d12_sq) {
+                    count = count + 1;
+                }
+            }
+        }
+    }
+    
+    print_int(count);
+    print_string(string_of_array(new int[]{10}));
+    return 0;
+}

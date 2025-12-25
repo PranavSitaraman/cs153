@@ -1,0 +1,123 @@
+int ascii_array_to_int(int[] a, int i, int j) {
+  var x = 0;
+  var k = i;
+
+  while (k < j) {
+      /* ascii 0 = 48 */
+    x = x * 10 + (a[k] - 48);
+    k = k + 1;
+  }
+
+  return x;
+}
+
+int num_words(int[] a, int n) {
+  var num_commas = 0;
+  var i = 0;
+
+  while (i < n) {
+      /* , in ascii = 44 */
+    if (a[i] == 44) { 
+      num_commas = num_commas + 1;
+    }
+    i = i + 1;
+  }
+
+  return num_commas + 1;
+}
+
+void array_of_string_array(int[] out, int[] a, int n) {
+  var word_start = 0;
+  var word_index = 0;
+  var i = 0;
+
+  while (i < n) {
+    if (a[i] == 44) { 
+      out[word_index] = ascii_array_to_int(a, word_start, i);
+      word_index = word_index + 1;
+      word_start = i + 1;
+    }
+    i = i + 1;
+  }
+
+  out[word_index] = ascii_array_to_int(a, word_start, n);
+}
+
+
+int max(int a, int b) {
+  if (a > b) {
+    return a;
+  } else {
+    return b;
+  }
+}
+
+int min(int a, int b) {
+
+  if (a < b) {
+    return a;
+  } else {
+    return b;
+  }
+
+}
+
+int program(int argc, string[] argv) {
+
+    /* error */
+  if (argc < 2) {
+    return 1; 
+  }
+
+  /* get our inputs */
+  var input_str = argv[1];
+  var input_ascii = array_of_string(input_str);
+  var len = length_of_string(input_str);
+
+  var n = num_words(input_ascii, len);
+
+  var height = new int[n];
+
+  array_of_string_array(height, input_ascii, len);
+
+   /* too small :( */
+  if (n <= 2) {
+    return 0;
+  }
+
+  /* init to 0 by default */
+  var max_left = new int[n]; 
+  var max_right = new int[n];
+
+  max_left[0] = height[0];
+  var i = 1;
+
+  while (i < n) {
+    max_left[i] = max(max_left[i - 1], height[i]);
+    i = i + 1;
+  }
+
+  max_right[n - 1] = height[n - 1];
+  i = n - 2;
+
+  while (i >= 0) {
+    max_right[i] = max(max_right[i + 1], height[i]);
+    i = i - 1;
+  }
+
+  var total_water = 0;
+  i = 0;
+
+  while (i < n) {
+    var bound = min(max_left[i], max_right[i]);
+    var trapped = bound - height[i];
+
+    if (trapped > 0) {
+      total_water = total_water + trapped;
+    }
+
+    i = i + 1;
+  }
+
+  return total_water;
+}

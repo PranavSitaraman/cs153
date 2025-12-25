@@ -1,0 +1,42 @@
+int max_profit_with_cooldown(int[] p, int n) {
+  if (n <= 1) {
+    return 0;
+  }
+
+  var neg_inf = -1000000000;
+  var hold = -p[0];
+  var sold = neg_inf;
+  var rest = 0;
+
+  for (var i = 1; i < n; i = i + 1;) {
+    var prev_hold = hold;
+    var prev_sold = sold;
+    var prev_rest = rest;
+
+    if (prev_hold > (prev_rest - p[i])) {
+      hold = prev_hold;
+    } else {
+      hold = prev_rest - p[i];
+    }
+
+    sold = prev_hold + p[i];
+
+    if (prev_rest > prev_sold) {
+      rest = prev_rest;
+    } else {
+      rest = prev_sold;
+    }
+  }
+
+  var ans = rest;
+  if (sold > ans) {
+    ans = sold;
+  }
+  return ans;
+}
+
+int program (int argc, string[] argv) {
+  var a1 = new int[]{1, 3, 4, 0, 4};
+  print_int(max_profit_with_cooldown(a1, 5));
+  return 0;
+}

@@ -1,0 +1,207 @@
+void matrix_add(int[][] a, int[][] b, int[][] result, int n) {
+    for (var i = 0; i < n; i = i + 1;) {
+        for (var j = 0; j < n; j = j + 1;) {
+            result[i][j] = a[i][j] + b[i][j];
+        }
+    }
+    return;
+}
+
+void matrix_sub(int[][] a, int[][] b, int[][] result, int n) {
+    for (var i = 0; i < n; i = i + 1;) {
+        for (var j = 0; j < n; j = j + 1;) {
+            result[i][j] = a[i][j] - b[i][j];
+        }
+    }
+    return;
+}
+
+void matrix_mult_naive(int[][] a, int[][] b, int[][] result, int n) {
+    for (var i = 0; i < n; i = i + 1;) {
+        for (var j = 0; j < n; j = j + 1;) {
+            result[i][j] = 0;
+            for (var k = 0; k < n; k = k + 1;) {
+                result[i][j] = result[i][j] + a[i][k] * b[k][j];
+            }
+        }
+    }
+    return;
+}
+
+void copy_submatrix(int[][] source, int[][] dest, int src_row, int src_col, int n) {
+    for (var i = 0; i < n; i = i + 1;) {
+        for (var j = 0; j < n; j = j + 1;) {
+            dest[i][j] = source[src_row + i][src_col + j];
+        }
+    }
+    return;
+}
+
+void copy_to_result(int[][] source, int[][] dest, int dest_row, int dest_col, int n) {
+    for (var i = 0; i < n; i = i + 1;) {
+        for (var j = 0; j < n; j = j + 1;) {
+            dest[dest_row + i][dest_col + j] = source[i][j];
+        }
+    }
+    return;
+}
+
+int[][] alloc_matrix(int n) {
+    var matrix = new int[][n];
+    for (var i = 0; i < n; i = i + 1;) {
+        matrix[i] = new int[n];
+    }
+    return matrix;
+}
+
+void strassen(int[][] a, int[][] b, int[][] result, int n) {
+    if (n <= 2) {
+        matrix_mult_naive(a, b, result, n);
+        return;
+    }
+    
+    var half = n >> 1;
+    
+    var a11 = alloc_matrix(half);
+    var a12 = alloc_matrix(half);
+    var a21 = alloc_matrix(half);
+    var a22 = alloc_matrix(half);
+    
+    var b11 = alloc_matrix(half);
+    var b12 = alloc_matrix(half);
+    var b21 = alloc_matrix(half);
+    var b22 = alloc_matrix(half);
+    
+    copy_submatrix(a, a11, 0, 0, half);
+    copy_submatrix(a, a12, 0, half, half);
+    copy_submatrix(a, a21, half, 0, half);
+    copy_submatrix(a, a22, half, half, half);
+    
+    copy_submatrix(b, b11, 0, 0, half);
+    copy_submatrix(b, b12, 0, half, half);
+    copy_submatrix(b, b21, half, 0, half);
+    copy_submatrix(b, b22, half, half, half);
+    
+    var temp1 = alloc_matrix(half);
+    var temp2 = alloc_matrix(half);
+    
+    var m1 = alloc_matrix(half);
+    var m2 = alloc_matrix(half);
+    var m3 = alloc_matrix(half);
+    var m4 = alloc_matrix(half);
+    var m5 = alloc_matrix(half);
+    var m6 = alloc_matrix(half);
+    var m7 = alloc_matrix(half);
+    
+    matrix_add(a11, a22, temp1, half);
+    matrix_add(b11, b22, temp2, half);
+    strassen(temp1, temp2, m1, half);
+    
+    matrix_add(a21, a22, temp1, half);
+    strassen(temp1, b11, m2, half);
+    
+    matrix_sub(b12, b22, temp2, half);
+    strassen(a11, temp2, m3, half);
+    
+    matrix_sub(b21, b11, temp2, half);
+    strassen(a22, temp2, m4, half);
+    
+    matrix_add(a11, a12, temp1, half);
+    strassen(temp1, b22, m5, half);
+    
+    matrix_sub(a21, a11, temp1, half);
+    matrix_add(b11, b12, temp2, half);
+    strassen(temp1, temp2, m6, half);
+    
+    matrix_sub(a12, a22, temp1, half);
+    matrix_add(b21, b22, temp2, half);
+    strassen(temp1, temp2, m7, half);
+    
+    var c11 = alloc_matrix(half);
+    var c12 = alloc_matrix(half);
+    var c21 = alloc_matrix(half);
+    var c22 = alloc_matrix(half);
+    
+    matrix_add(m1, m4, temp1, half);
+    matrix_sub(temp1, m5, temp2, half);
+    matrix_add(temp2, m7, c11, half);
+    
+    matrix_add(m3, m5, c12, half);
+    
+    matrix_add(m2, m4, c21, half);
+    
+    matrix_sub(m1, m2, temp1, half);
+    matrix_add(temp1, m3, temp2, half);
+    matrix_add(temp2, m6, c22, half);
+    
+    copy_to_result(c11, result, 0, 0, half);
+    copy_to_result(c12, result, 0, half, half);
+    copy_to_result(c21, result, half, 0, half);
+    copy_to_result(c22, result, half, half, half);
+    
+    return;
+}
+
+void print_matrix(int[][] matrix, int n) {
+    for (var i = 0; i < n; i = i + 1;) {
+        for (var j = 0; j < n; j = j + 1;) {
+            print_int(matrix[i][j]);
+            print_string(" ");
+        }
+        print_string("\n");
+    }
+    return;
+}
+int program(int argc, string[] argv) {
+    var n = 4;
+    
+    var a = new int[][]{
+        new int[]{2, 0, 1, 3},
+        new int[]{1, 2, 0, 1},
+        new int[]{0, 1, 2, 0},
+        new int[]{3, 0, 1, 2}
+    };
+
+    var b = new int[][]{
+        new int[]{1, 2, 1, 0},
+        new int[]{0, 1, 2, 1},
+        new int[]{1, 0, 1, 2},
+        new int[]{2, 1, 0, 1}
+    };
+    
+    var result = alloc_matrix(n);
+    
+    print_string("Matrix A:\n");
+    print_matrix(a, n);
+    
+    print_string("\nMatrix B:\n");
+    print_matrix(b, n);
+    
+    strassen(a, b, result, n);
+    
+    print_string("\nUsing strassen:\n");
+    print_matrix(result, n);
+    
+    var verify = alloc_matrix(n);
+    matrix_mult_naive(a, b, verify, n);
+    
+    print_string("\nUsing naive:\n");
+    print_matrix(verify, n);
+    
+    var correct = true;
+    for (var i = 0; i < n; i = i + 1;) {
+        for (var j = 0; j < n; j = j + 1;) {
+            if (result[i][j] != verify[i][j]) {
+                correct = false;
+            }
+        }
+    }
+    
+    if (correct) {
+        print_string("\nstrassen succeeded\n");
+        return 0;
+    } else {
+        print_string("\nERROR: Results don't match!\n");
+        return 1;
+    }
+}

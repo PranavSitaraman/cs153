@@ -1,0 +1,51 @@
+global f_calls = 0;
+global g_calls = 0;
+
+bool f() {
+  f_calls = f_calls + 1;
+  return true;
+}
+
+bool g() {
+  g_calls = g_calls + 1;
+  return false;
+}
+
+int program(int argc, string[] args) {
+  if (f() & g()) {
+    print_string("wrong result 1");
+  } else {
+    print_string("!");
+    if (f_calls != 1 | g_calls != 1) {
+      print_string("wrong short circuit 1");
+    }
+  }
+
+  if (f() | g()) {
+    print_string("!");
+    if (f_calls != 2 | g_calls != 1) {
+      print_string("wrong short circuit 2");
+    }
+  } else {
+    print_string("wrong result 2");
+  }
+
+  if (g() & f()) {
+    print_string("wrong result 3");
+  } else {
+    print_string("!");
+    if (f_calls != 2 | g_calls != 2) {
+      print_string("wrong short circuit 3");
+    }
+  }
+
+  if (g() | f()) {
+    print_string("!");
+    if (f_calls != 3 | g_calls != 3) {
+      print_string("wrong short circuit 4");
+    }
+  } else {
+    print_string("wrong result 4");
+  }
+  return 0;
+}

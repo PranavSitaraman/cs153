@@ -1,0 +1,82 @@
+/* Credit to Jonathan for stoi */
+
+int stoi(string s) {
+  var len = length_of_string(s);
+  var str = array_of_string(s);
+  var x = 0;
+  for (var i = 0; i < len; i = i + 1;) {
+    x = x * 10 + str[i] - 0x30;
+  }
+  return x;
+}
+
+int all_zero(int x, int y, int z) {
+  if (x == 0 & y == 0 & z == 0) {
+    return 1;
+  } else {
+    return 0;
+  }
+}
+
+int collinear(int[] a, int[] b, int[] c) {
+  var x1 = b[0] - a[0];
+  var y1 = b[1] - a[1];
+  var z1 = b[2] - a[2];
+
+  var x2 = c[0] - a[0];
+  var y2 = c[1] - a[1];
+  var z2 = c[2] - a[2];
+
+  var cx = y1 * z2 - z1 * y2;
+  var cy = z1 * x2 - x1 * z2;
+  var cz = x1 * y2 - y1 * x2;
+
+  return all_zero(cx, cy, cz);
+}
+
+int any_collinear(int[][] pts, int n) {
+  for (var i = 0; i < n; i = i + 1;) {
+    for (var j = i + 1; j < n; j = j + 1;) {
+      for (var k = j + 1; k < n; k = k + 1;) {
+        if (collinear(pts[i], pts[j], pts[k]) == 1) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+int program(int argc, string[] argv) {
+  if (argc < 2) {
+    print_string("Usage: ./a.out n x1 y1 z1 x2 y2 z2 ...\n");
+    return 0;
+  }
+
+  var n = stoi(argv[1]);
+  if (n < 3) {
+    print_string("n should be specified as at least 3\n");
+    return 0;
+  }
+  
+  if (argc < 3*n+2) {
+    print_string("Not enough numbers were given for the points.\n");
+    return 0;
+  }
+
+  var pts = new int[][n];
+  var argi = 2;
+
+  for (var i = 0; i < n; i = i + 1;) {
+    var p = new int[3];
+    for (var j = 0; j < 3; j = j + 1;) {
+      p[j] = stoi(argv[argi]);
+      argi = argi + 1;
+    }
+    pts[i] = p;
+  }
+
+  var result = any_collinear(pts, n);
+  print_int(result);
+  return 0;
+}

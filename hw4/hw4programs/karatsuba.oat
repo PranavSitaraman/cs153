@@ -1,0 +1,75 @@
+int parse_dec(string str, int offset)
+{
+  var value = 0;
+  var len = length_of_string(str);
+  var break = false;
+
+  for (var i = offset; i < len & !break; i = i + 1;)
+  {
+    var ch = array_of_string(str)[i];
+    if (ch < 48 | ch > 57)
+    {
+      break = true;
+    }
+    else
+    {
+      value = value * 10 + (ch - 48);
+    }
+  }
+
+  return value;
+}
+
+int atoi64(string str)
+{
+  if (length_of_string(str) == 0)
+  {
+    return 0;
+  }
+
+  if (array_of_string(str)[0] == 45)
+  {
+    var magnitude = parse_dec(str, 1);
+    return -magnitude;
+  }
+
+  return parse_dec(str, 0);
+}
+
+int karat(int a, int b, int d)
+{
+  if (d <= 0)
+  {
+    return a * b;
+  }
+
+  var a0 = a [&] 4294967295;
+  var a1 = a >> 32;
+  var b0 = b [&] 4294967295;
+  var b1 = b >> 32;
+
+  var d1 = d - 1;
+  var z0 = karat(a0, b0, d1);
+  var z1 = karat(a1, b1, d1);
+  var z2 = karat(a0 + a1, b0 + b1, d1);
+
+  var mid = (z2 - z0) - z1;
+  return (mid << 32) + z0;
+}
+
+int program (int argc, string[] argv)
+{
+  if (argc != 4)
+  {
+    return 1;
+  }
+
+  var a = atoi64(argv[1]);
+  var b = atoi64(argv[2]);
+  var depth = atoi64(argv[3]);
+  var result = karat(a, b, depth);
+
+  print_int(result);
+
+  return 0;
+}

@@ -1,0 +1,12 @@
+int f(int x) {
+    return x [&] 1;
+}
+
+int program (int argc, string[] argv) {
+  var a = new int[]{1, -9, f(3), 4};
+  var s=0;
+  for(var i=0; i<4; i=i+1;) {
+    s=s+a[i];
+  }
+  return s;
+}

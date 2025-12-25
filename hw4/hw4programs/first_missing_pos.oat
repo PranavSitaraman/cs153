@@ -1,0 +1,44 @@
+/* Solves the "First Missing Positive" Leetcode problem.
+Test cases include:
+In -> [1, 2, 0]
+Out -> 3
+In -> [3, 4, -1, 1]
+Out -> 2
+*/
+
+void swap_helper(int[] nums, int i, int j) {
+    var v = nums[i];
+    nums[i] = nums[j];
+    nums[j] = v;
+    return;
+}
+
+int first_missing_pos(int[] nums, int array_size) {
+ var n = array_size;
+ for (var i = 0; i < n; i=i+1;) {
+    while (nums[i] >= 1 & nums[i] <= n & nums[i] != nums[nums[i] - 1]) {
+        swap_helper(nums, i, nums[i] - 1);
+    }
+ }
+ for (var i = 0; i < n; i = i + 1;) {
+    if (i + 1 != nums[i]) {
+        return i+1;
+    }
+ }
+ return n+1;
+}
+
+int program(int argc, string[] argv) {
+    /* test 1 */
+    var test1 = new int[]{1, 2, 0};
+    var result1 = first_missing_pos(test1, 3);
+    print_int(result1);
+    
+    /* test 2 */
+    var test2 = new int[]{3, 4, -1, 1};
+    var result2 = first_missing_pos(test2, 4);
+    print_string(" ");
+    print_int(result2);
+    
+    return 0;
+}

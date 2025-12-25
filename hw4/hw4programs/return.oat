@@ -1,0 +1,13 @@
+int f(int x) {
+  if (x == 0) { return 0; }
+  else { return 1; }
+}
+void g(int x) {
+  if (x == 0)
+  {
+  }
+}
+int program (int argc, string[] argv) {
+  g(0);
+  return f(0);
+}

@@ -1,0 +1,45 @@
+global results = new int[]{0, 0, 0};
+
+int program(int argc, string[] argv) {
+    
+    /* Count powers of 2 in range (start, end) */
+    for (var start = 1, var end = 16; start <= end; start = start + 1;) {
+        var test1 = start [&] (start - 1);
+        var test2 = end [&] (end - 1);
+        if (test1 == 0) {
+            results[0] = results[0] + 1;
+        }
+        if (test2 == 0) {
+            if (start != end) {
+                results[0] = results[0] + 1;
+            }
+        }
+        end = end - 1;
+    }
+    
+    /* Count total set bits */
+    for (var num1 = 170, var num2 = 87; num1 > 0; num1 = num1 >> 1;) {
+        var bit1 = num1 [&] 1;
+        var bit2 = num2 [&] 1;
+        
+        while (bit1 > 0) {
+            results[1] = results[1] + 1;
+            bit1 = 0;
+        }
+        
+        while (bit2 > 0) {
+            results[1] = results[1] + 1;
+            bit2 = 0;
+        }
+        
+        num2 = num2 >> 1;
+    }
+    
+    for (var left = 1, var right = 67; left <= 8; left = left << 1;) {
+        results[2] = results[2] + left + right;
+        right = right >> 1;
+    }
+    
+    return results[0] + results[1] + results[2];
+}
+

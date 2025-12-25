@@ -1,0 +1,129 @@
+/*
+    Inspired by Leetocde problem: https://leetcode.com/problems/median-of-two-sorted-arrays/
+    Given two sorted arrays, find the median using O(log(m+n)) algorithm
+    Command line format: total_length m_length array1_elements array2_elements
+    Example: 5 2 1 3 2 4 5  means m=2, nums1=[1,3], nums2=[2,4,5], total=5
+*/
+
+int stoi(string s) {
+    var len = length_of_string(s);
+    var str = array_of_string(s);
+    var x = 0;
+    for (var i = 0; i < len; i = i + 1;) {
+        x = x * 10 + str[i] - 48;
+    }
+    return x;
+}
+
+int min(int a, int b) {
+    if (a < b) {
+        return a;
+    } else {
+        return b;
+    }
+}
+
+int max(int a, int b) {
+    if (a > b) {
+        return a;
+    } else {
+        return b;
+    }
+}
+
+int findMedian(int[] nums1, int m, int[] nums2, int n) {
+    if (m > n) {
+        return findMedian(nums2, n, nums1, m);
+    }
+    
+    var low = 0;
+    var high = m;
+    
+    while (low <= high) {
+        var partitionX = (low + high) >> 1;
+        var partitionY = ((m + n + 1) >> 1) - partitionX;
+        
+        var maxLeftX = 0;
+        if (partitionX == 0) {
+            maxLeftX = -2147483648;
+        } else {
+            maxLeftX = nums1[partitionX - 1];
+        }
+        
+        var minRightX = 0;
+        if (partitionX == m) {
+            minRightX = 2147483647;
+        } else {
+            minRightX = nums1[partitionX];
+        }
+        
+        var maxLeftY = 0;
+        if (partitionY == 0) {
+            maxLeftY = -2147483648;
+        } else {
+            maxLeftY = nums2[partitionY - 1];
+        }
+        
+        var minRightY = 0;
+        if (partitionY == n) {
+            minRightY = 2147483647;
+        } else {
+            minRightY = nums2[partitionY];
+        }
+        
+        var foundPartition = false;
+        if (maxLeftX <= minRightY) {
+            if (maxLeftY <= minRightX) {
+                foundPartition = true;
+            }
+        }
+        
+        if (foundPartition) {
+            var totalLen = m + n;
+            var halfShifted = totalLen >> 1;
+            var backShifted = halfShifted << 1;
+            /* since this does not support floats, we will use integers only, 
+            and round down using floor of median */
+            if (backShifted == totalLen) {
+                /* Even: return average (using shift for division) */
+                var maxLeft = max(maxLeftX, maxLeftY);
+                var minRight = min(minRightX, minRightY);
+                return (maxLeft + minRight) >> 1;
+            } else {
+                /* Odd: return middle element */
+                return max(maxLeftX, maxLeftY);
+            }
+        } else {
+            if (maxLeftX > minRightY) {
+                high = partitionX - 1;
+            } else {
+                low = partitionX + 1;
+            }
+        }
+    }
+    
+    return -1;
+}
+
+int program(int argc, string[] argv) {
+    /* See proper usage above, but this processes the command line arguments*/
+    var totalLen = stoi(argv[1]);
+    var m = stoi(argv[2]);
+    var n = totalLen - m;
+    
+    var nums1 = new int[m];
+    var nums2 = new int[n];
+    
+    for (var i = 0; i < m; i = i + 1;) {
+        nums1[i] = stoi(argv[3 + i]);
+    }
+    
+    for (var i = 0; i < n; i = i + 1;) {
+        nums2[i] = stoi(argv[3 + m + i]);
+    }
+    
+    var median = findMedian(nums1, m, nums2, n);
+    print_int(median);
+    
+    return 0;
+}

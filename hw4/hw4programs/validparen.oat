@@ -1,0 +1,76 @@
+int max(int a, int b) {
+  if (a > b) { return a; } else { return b; }
+}
+
+/* Compute the length of the longest valid parentheses substring. */
+int longestValidParentheses(string s) {
+    var n = length_of_string(s);
+
+    if (n <= 0) {
+        return 0;
+    }
+    var chars = array_of_string(s);
+    /* dp[i] = length of the longest valid substring that ends at index i */
+    var dp = new int[n];
+    var z = 0;
+    while (z < n) {
+        dp[z] = 0;
+        z = z + 1;
+    }
+
+    var maxans = 0;
+    var i = 1;
+
+    while (i < n) {
+        /* ASCII 98 is for the letter b, which corresponds to a right parentheses */
+        if (chars[i] == 98) {
+            /* This case is for if previous char is a left parentheses, which corresponds to a (ASCII 97) */
+            if (chars[i - 1] == 97) {
+
+                var add = 0;
+                if (i >= 2) {
+                    add = dp[i - 2];
+                }
+                else {
+                    add = 0;
+                }
+                dp[i] = add + 2;
+            }
+            else {
+                /* This case is for if previous char is a right parentheses */
+                var prevLen = dp[i - 1];
+                var j = i - prevLen - 1;
+
+                if (j >= 0) {
+                    if (chars[j] == 97) {
+                        var extra = 0;
+                        if (j >= 1) {
+                            extra = dp[j - 1];
+                        }
+                        else {
+                            extra = 0;
+                        }
+                        dp[i] = prevLen + 2 + extra;
+                    }
+                    else {
+                        dp[i] = 0;
+                    }
+                }
+                else {
+                    dp[i] = 0;
+                }
+            }
+            maxans = max(maxans, dp[i]);
+        }
+        i = i + 1;
+    }
+    return maxans;
+}
+
+int program(int argc, string[] argv) {
+    var input = argv[1];
+    var ans = longestValidParentheses(input);
+    print_int(ans);
+    print_string("\n");
+    return 0;
+}

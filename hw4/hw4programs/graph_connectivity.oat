@@ -1,0 +1,99 @@
+void matmult(int[] a, int[] b, int[] c, int n) {
+  for (var i = 0; i < n; i = i + 1;) {
+    for (var j = 0; j < n; j = j + 1;) {
+      c[i * n + j] = 0;
+      for (var k = 0; k < n; k = k + 1;) {
+        c[i * n + j] = c[i * n + j] + a[i * n + k] * b[j + n * k];
+      }
+    }
+  }
+}
+
+void matexp(int[] a, int[] b, int n, int p) {
+  var t = new int[n * n];
+  copy(a, b, n * n);
+  for (var i = 1; i < p; i = i + 1;) {
+    matmult(b, a, t, n);
+    copy(t, b, n * n);
+  }
+}
+
+void copy(int[] a, int[] b, int n) {
+  for (var i = 0; i < n; i = i + 1;) {
+    b[i] = a[i];
+  }
+}
+
+int ascii_array_to_int(int[] a, int i, int j) {
+  var x = 0;
+
+  for (var k = i; k < j; k = k + 1;) {
+    x = x * 10 + (a[k] - 48);
+  }
+
+  return x;
+}
+
+int num_words(int[] a, int n) {
+  var num_spaces = 0;
+  for (var i = 0; i < n; i = i + 1;) {
+    if (a[i] == 44) {
+      num_spaces = num_spaces + 1;
+    }
+  }
+
+  return num_spaces + 1;
+}
+
+void array_of_string_array(int[] out, int[] a, int n) {
+  var word_start = 0;
+  var word_index = 0;
+
+  for (var i = 0; i < n; i = i + 1;) {
+    if (a[i] == 44) {
+      out[word_index] = ascii_array_to_int(a, word_start, i);
+      word_index = word_index + 1;
+      word_start = i + 1;
+    }
+  }
+
+  out[word_index] = ascii_array_to_int(a, word_start, n);
+}
+
+int bad_square_root(int x) {
+  var i = 1;
+  while (i * i <= x) {
+    i = i + 1;
+  }
+  return i - 1;
+}
+
+int program (int argc, string[] argv) {
+  var a = int[] null;
+  var n = num_words(array_of_string(argv[1]), length_of_string(argv[1])); 
+  var k = bad_square_root(n);
+
+  a = new int[n];
+  array_of_string_array(a, array_of_string(argv[1]), length_of_string(argv[1]));
+
+  for (var i = 0; i < k; i = i + 1;) {
+    a[i * k + i] = 1;
+  }
+
+  var b = new int[n];
+  matexp(a, b, k, k-1);
+
+  var x = 0;
+  for (var i = 0; i < k; i = i + 1;) {
+    for (var j = 0; j < k; j = j + 1;) {
+      if (b[i * k + j] != 0) {
+        x = x + 1;
+      }
+      else {
+        return 1;
+      }
+    }
+  }
+
+  return 0;
+}

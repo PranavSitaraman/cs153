@@ -1,0 +1,31 @@
+int longest_increasing_subsequence(int[] a, int n) {
+  var lis = new int[100];
+  var max = 0;
+
+  for(var i=0; i<n; i=i+1;) {
+    lis[i] = 1;
+  }
+
+  for(var i=1; i<n; i=i+1;) {
+    for(var j=0; j<i; j=j+1;) {
+      if((a[i] > a[j]) & (lis[i] < lis[j] + 1)) {
+        lis[i] = lis[j] + 1;
+      }
+    }
+  }
+
+  max = lis[0];
+  for(var i=1; i<n; i=i+1;) {
+    if(lis[i] > max) {
+      max = lis[i];
+    }
+  }
+
+  return max;
+}
+
+int program (int argc, string[] argv) {
+  var a = new int[]{10, 22, 9, 33, 21, 50, 41, 60, 80, 3, 7, 101, 18, 20, 55, 2, 90, 32, 45, 77};
+  print_int(longest_increasing_subsequence(a, 20));
+  return 0;
+}

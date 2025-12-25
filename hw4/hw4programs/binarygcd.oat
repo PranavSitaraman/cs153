@@ -1,0 +1,151 @@
+/* Binary GCD
+ * compute the gcd using only bitwise ops and shifts
+ */
+
+/* Count trailing zeros with shifts and bitwise AND */
+int count_trailing_zeros(int n) {
+  if (n == 0) { return 64; }
+  var count = 0;
+  while ((n [&] 1) == 0) {
+    n = n >> 1;
+    count = count + 1;
+  }
+  return count;
+}
+
+/* binary gcd alg  */
+int binary_gcd(int u, int v) {
+  /* base cases */
+  if (u == 0) { return v; }
+  if (v == 0) { return u; }
+  
+  /* Make both positive */
+  if (u < 0) { u = 0 - u; }
+  if (v < 0) { v = 0 - v; }
+  
+  /* Common factors of 2 */
+  var u_zeros = count_trailing_zeros(u);
+  var v_zeros = count_trailing_zeros(v);
+  var shift = 0;
+  
+  if (u_zeros < v_zeros) {
+    shift = u_zeros;
+  } else {
+    shift = v_zeros;
+  }
+  
+  /* Remove factors of 2 from u */
+  u = u >> u_zeros;
+  
+  /* Main loop */
+  while (v != 0) {
+    /* Remove factors of 2 from v */
+    v = v >> count_trailing_zeros(v);
+    
+    /* Check u >= v, else swap */
+    if (u > v) {
+      var temp = u;
+      u = v;
+      v = temp;
+    }
+    
+    /* sub  and continue */
+    v = v - u;
+  }
+  
+  /* Restore common factors of 2 */
+  return u << shift;
+}
+
+/* Check if num is a  power of 2  */
+int is_power_of_two(int n) {
+  if (n <= 0) { return 0; }
+  if ((n [&] (n - 1)) == 0) {
+    return 1;
+  }
+  return 0;
+}
+
+/* Count set bits */
+int count_set_bits(int n) {
+  var count = 0;
+  for (var i = 0; i < 32; i = i + 1;) {
+    if ((n [&] 1) == 1) {
+      count = count + 1;
+    }
+    n = n >> 1;
+  }
+  return count;
+}
+
+/* Tests */
+int program(int argc, string[] argv) {
+  var score = 0;
+  
+  /* Test 1: gcd of coprime numbers should be 1 */
+  var gcd1 = binary_gcd(17, 19);
+  if (gcd1 == 1) {
+    score = score + 100;
+  }
+  
+  /* Test 2: gcd where one divides the other */
+  var gcd2 = binary_gcd(48, 18);
+  if (gcd2 == 6) {
+    score = score + 100;
+  }
+  
+  /* Test 3: gcd with large common factor */
+  var gcd3 = binary_gcd(1071, 462);
+  if (gcd3 == 21) {
+    score = score + 100;
+  }
+  
+  /* Test 4: gcd of powers of 2 */
+  var gcd4 = binary_gcd(64, 128);
+  if ((gcd4 == 64) & (is_power_of_two(gcd4) == 1)) {
+    score = score + 100;
+  }
+  
+  /* Test 5: Bit counting */
+  var bits = count_set_bits(gcd2);  /* 6 = 110 in binary, has 2 bits */
+  if (bits == 2) {
+    score = score + 100;
+  }
+  
+  /* Test 6: bit counting cont. */
+  var bits2 = count_set_bits(gcd3);  /* 21 = 10101 in binary, has 3 bits */
+  if (bits2 == 3) {
+    score = score + 100;
+  }
+  
+  /* Test 7: Test arithmetic right shift preserves sign */
+  var negative = 0 - 16;
+  var arith_shift = negative >>> 2;
+  if (arith_shift < 0) {
+    score = score + 100;
+  }
+  
+  /* Test 8: Test logical right shift */
+  var logic_shift = negative >> 2;
+  if (logic_shift > 0) {
+    score = score + 100;
+  }
+  
+  /* Test 9: Test left shift */
+  var left_test = 5 << 3;
+  if (left_test == 40) {
+    score = score + 100;
+  }
+  
+  /* Test 10: Bitwise OR and AND */
+  var a = 12;  /* 1100 */
+  var b = 10;  /* 1010 */
+  var or_result = a [|] b;   /* Should be 14 = 1110 */
+  var and_result = a [&] b;  /* Should be 8 = 1000 */
+  if ((or_result == 14) & (and_result == 8)) {
+    score = score + 100;
+  }
+  
+  print_int(score);
+  return 0;
+}

@@ -1,0 +1,223 @@
+global inf = 1000000000;
+
+int abs_val(int x) {
+  if (x < 0) {
+    return -x;
+  }
+  return x;
+}
+
+int heuristic(int node, int goal, int[] xs, int[] ys) {
+  var dx = abs_val(xs[node] - xs[goal]);
+  var dy = abs_val(ys[node] - ys[goal]);
+  return dx + dy;
+}
+
+int choose_open(int[] fscore, bool[] open_set, int n) {
+  var min_val = inf;
+  var min_idx = -1;
+  for (var i = 0; i < n; i = i + 1;) {
+    if (open_set[i]) {
+      if (fscore[i] < min_val) {
+        min_val = fscore[i];
+        min_idx = i;
+      }
+    }
+  }
+  return min_idx;
+}
+
+int[] reconstruct_path(int[] came_from, int start, int goal, int n) {
+  var temp = new int[n];
+  var length = 0;
+  var current = goal;
+  while (current != -1 & length < n) {
+    temp[length] = current;
+    length = length + 1;
+    if (current == start) {
+      current = -1;
+    } else {
+      current = came_from[current];
+    }
+  }
+  if (length == 0) {
+    var empty = new int[1];
+    empty[0] = 0;
+    return empty;
+  }
+  if (temp[length - 1] != start) {
+    var unreachable = new int[1];
+    unreachable[0] = 0;
+    return unreachable;
+  }
+  var path = new int[length + 1];
+  path[0] = length;
+  for (var i = 0; i < length; i = i + 1;) {
+    path[i + 1] = temp[length - 1 - i];
+  }
+  return path;
+}
+
+int[] a_star(int[][] graph, int[] xs, int[] ys, int n, int start, int goal) {
+  var gscore = new int[n];
+  var fscore = new int[n];
+  var open_set = new bool[n];
+  var closed = new bool[n];
+  var came_from = new int[n];
+
+  for (var i = 0; i < n; i = i + 1;) {
+    gscore[i] = inf;
+    fscore[i] = inf;
+    open_set[i] = false;
+    closed[i] = false;
+    came_from[i] = -1;
+  }
+
+  gscore[start] = 0;
+  fscore[start] = heuristic(start, goal, xs, ys);
+  open_set[start] = true;
+
+  while (true) {
+    var current = choose_open(fscore, open_set, n);
+    if (current == -1) {
+      var empty = new int[1];
+      empty[0] = 0;
+      return empty;
+    }
+
+    if (current == goal) {
+      return reconstruct_path(came_from, start, goal, n);
+    }
+
+    open_set[current] = false;
+    closed[current] = true;
+
+    for (var v = 0; v < n; v = v + 1;) {
+      var weight = graph[current][v];
+      if (weight > 0 & !closed[v]) {
+        var tentative = gscore[current] + weight;
+        if (tentative < gscore[v]) {
+          came_from[v] = current;
+          gscore[v] = tentative;
+          fscore[v] = tentative + heuristic(v, goal, xs, ys);
+          open_set[v] = true;
+        }
+      }
+    }
+  }
+
+  /* Unreachable fallback to satisfy compiler's control-flow (ensures a well-formed end block) */
+  var unreachable = new int[1];
+  unreachable[0] = 0;
+  return unreachable;
+}
+
+int to_digit(int code) {
+  return code - 48;
+}
+
+void parse_args(string arg, int[] out_vals) {
+  var chars = array_of_string(arg);
+  var len = length_of_string(arg);
+  var idx = 0;
+  var current = 0;
+  var sign = 1;
+  var slot = 0;
+  while (idx < len & slot < 3) {
+    var c = chars[idx];
+    if (c == 45) {
+      sign = -1;
+    } else if (c == 44) {
+      out_vals[slot] = sign * current;
+      slot = slot + 1;
+      current = 0;
+      sign = 1;
+    } else if (c >= 48 & c <= 57) {
+      current = current * 10 + to_digit(c);
+    }
+    idx = idx + 1;
+  }
+  if (slot < 3) {
+    out_vals[slot] = sign * current;
+  }
+  return;
+}
+
+int program(int argc, string[] argv) {
+  var graph = new int[][]{
+    new int[]{ 0,  7,  9,  0, 0, 14},
+    new int[]{ 7,  0, 10, 15, 0,  0},
+    new int[]{ 9, 10,  0, 11, 0,  2},
+    new int[]{ 0, 15, 11,  0, 6,  0},
+    new int[]{ 0,  0,  0,  6, 0,  9},
+    new int[]{14,  0,  2,  0, 9,  0}
+  };
+
+  var xs = new int[]{0, 2, 4, 4, 6, 8};
+  var ys = new int[]{0, 1, 0, 3, 4, 1};
+
+  var params = new int[3];
+  params[0] = 6;
+  params[1] = 0;
+  params[2] = 5;
+
+  if (argc > 1) {
+    parse_args(argv[1], params);
+  }
+
+  var num_vertices = params[0];
+  var start_node = params[1];
+  var goal_node = params[2];
+
+  if (num_vertices < 1) {
+    print_string("Invalid number of nodes.\n");
+    return 1;
+  }
+  if (num_vertices > 6) {
+    num_vertices = 6;
+  }
+  if (start_node < 0 | start_node >= num_vertices) {
+    print_string("Start node out of range.\n");
+    return 1;
+  }
+  if (goal_node < 0 | goal_node >= num_vertices) {
+    print_string("End node out of range.\n");
+    return 1;
+  }
+
+  var path = a_star(graph, xs, ys, num_vertices, start_node, goal_node);
+
+  if (path[0] == 0) {
+    print_string("No path found.\n");
+    return 0;
+  }
+
+  var length = path[0];
+
+  /*print_string("A* path from ");
+  print_string(string_of_int(start_node));
+  print_string(" to ");
+  print_string(string_of_int(goal_node));
+  print_string(": ");*/
+
+  /*for (var i = 1; i <= length; i = i + 1;) {
+    print_string(string_of_int(path[i]));
+    if (i < length) {
+      print_string(" -> ");
+    }
+  }
+  print_string("\n");*/
+
+  var total_cost = 0;
+  for (var i = 1; i < length; i = i + 1;) {
+    var u = path[i];
+    var v = path[i + 1];
+    total_cost = total_cost + graph[u][v];
+  }
+
+  /*print_string("Total cost: ");
+  print_string(string_of_int(total_cost));
+  print_string("\n");*/
+
+  return total_cost;
+}

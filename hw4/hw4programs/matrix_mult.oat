@@ -1,0 +1,26 @@
+/* Complex bitwise expression evaluation */
+
+int program(int argc, string[] argv) {
+  var x = 42;   /* 101010 */
+  var y = 27;   /* 011011 */
+  
+  /* Test all bitwise operators in combination */
+  var and_result = x [&] y;           /* 101010 & 011011 = 001010 = 10 */
+  var or_result = x [|] y;            /* 101010 | 011011 = 111011 = 59 */
+  var xor_result = and_result [|] or_result;  /* Should be x | y */
+  
+  /* Shift operations */
+  var left = (x << 2) [&] 255;        /* 42 << 2 = 168, & 255 = 168 */
+  var right = (left >> 1);            /* 168 >> 1 = 84 */
+  var arith = (0 - 8) >> 1;           /* Arithmetic shift of -8 >> 1 = -4 */
+  
+  /* Combine everything */
+  var result = and_result + or_result + (right - xor_result);
+  /* 10 + 59 + (84 - 59) = 10 + 59 + 25 = 94 */
+  
+  if (arith == -4) {
+    result = result + 1000;
+  }
+  
+  return result;  /* 1094 */
+}

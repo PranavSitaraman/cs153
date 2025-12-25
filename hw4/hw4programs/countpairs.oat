@@ -1,0 +1,53 @@
+/* Count Pairs with Target Sum
+   Given an array and a target, count how many pairs sum to the target.
+   Example: [1,2,3,4] with target 5 -> 2 pairs: (1,4) and (2,3)
+*/
+
+int count_pairs(int[] arr, int size, int target) {
+  var count = 0;
+
+  /* Loop over all pairs (i, j) with i < j */
+  var i = 0;
+  while (i < size) {
+    var j = i + 1;
+    while (j < size) {
+      if (arr[i] + arr[j] == target) {
+        count = count + 1;
+      }
+      j = j + 1;
+    }
+    i = i + 1;
+  }
+
+  return count;
+}
+
+int program(int argc, string[] argv) {
+  /* Just run all test cases and print results */
+
+  /* Test 1: [1,2,3,4] target 5 -> 2 pairs */
+  var arr1 = new int[] {1, 2, 3, 4};
+  print_int(count_pairs(arr1, 4, 5));
+
+  /* Test 2: [1,1,1,1] target 2 -> 6 pairs */
+  var arr2 = new int[] {1, 1, 1, 1};
+  print_int(count_pairs(arr2, 4, 2));
+
+  /* Test 3: [1,2,3,4,5] target 10 -> 0 pairs */
+  var arr3 = new int[] {1, 2, 3, 4, 5};
+  print_int(count_pairs(arr3, 5, 10));
+
+  /* Test 4: [5,5,5,5,5] target 10 -> 10 pairs */
+  var arr4 = new int[] {5, 5, 5, 5, 5};
+  print_int(count_pairs(arr4, 5, 10));
+
+  /* Test 5: [-1,0,1,2] target 1 -> 2 pairs */
+  var arr5 = new int[] {-1, 0, 1, 2};
+  print_int(count_pairs(arr5, 4, 1));
+
+  /* Test 6: [10,20,30,40] target 50 -> 2 pairs */
+  var arr6 = new int[] {10, 20, 30, 40};
+  print_int(count_pairs(arr6, 4, 50));
+
+  return 0;
+}
